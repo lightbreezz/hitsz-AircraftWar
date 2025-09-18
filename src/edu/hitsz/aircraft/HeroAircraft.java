@@ -17,7 +17,7 @@ public class HeroAircraft extends AbstractAircraft {
     /**
      * 子弹一次发射数量
      */
-    private int shootNum = 1;
+    private int shootNum = 5;
 
     /**
      * 子弹伤害
@@ -64,6 +64,17 @@ public class HeroAircraft extends AbstractAircraft {
             res.add(bullet);
         }
         return res;
+    }
+
+    /**
+     * 只有英雄机可以加血
+     */
+
+    public void increaseHP(int increase){
+        hp += increase;
+        if(hp > maxHp){
+            hp = maxHp;
+        }
     }
 
 }

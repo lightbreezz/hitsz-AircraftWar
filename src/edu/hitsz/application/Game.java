@@ -3,6 +3,7 @@ package edu.hitsz.application;
 import edu.hitsz.aircraft.*;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.basic.AbstractFlyingObject;
+import edu.hitsz.prop.*;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 
 import javax.swing.*;
@@ -35,6 +36,7 @@ public class Game extends JPanel {
     private final List<AbstractAircraft> enemyAircrafts;
     private final List<BaseBullet> heroBullets;
     private final List<BaseBullet> enemyBullets;
+    private final List<BaseProp> props;
 
     /**
      * 屏幕中出现的敌机最大数量
@@ -58,6 +60,18 @@ public class Game extends JPanel {
     private int cycleTime = 0;
 
     /**
+     * 精英敌机、道具出现概率
+     */
+    // 每隔一定周期随机产生一架普通敌机或精英敌机；
+     private double eliteEnemyProbability = 0.2;
+    // 精英敌机坠毁后随机产生某种向下飞行的道具（或不产生）
+    private double firePropProbability = 0.2;
+    private double bombPropProbability = 0.2;
+    private double hpPropProbability = 0.5;
+    private double npPropProbability = 0.1;
+
+
+    /**
      * 游戏结束标志
      */
     private boolean gameOverFlag = false;
@@ -71,6 +85,7 @@ public class Game extends JPanel {
         enemyAircrafts = new LinkedList<>();
         heroBullets = new LinkedList<>();
         enemyBullets = new LinkedList<>();
+        props = new LinkedList<>();
 
         /**
          * Scheduled 线程池，用于定时任务调度
@@ -102,13 +117,24 @@ public class Game extends JPanel {
                 // 新敌机产生
 
                 if (enemyAircrafts.size() < enemyMaxNumber) {
-                    enemyAircrafts.add(new MobEnemy(
-                            (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
-                            (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
-                            0,
-                            10,
-                            30
-                    ));
+                    double rand = Math.random();
+                    if (rand > eliteEnemyProbability) {
+                        enemyAircrafts.add(new MobEnemy(
+                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
+                                (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
+                                0,
+                                10,
+                                30
+                        ));
+                    } else {
+                        enemyAircrafts.add(new EliteEnemy(
+                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
+                                (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
+                                0,
+                                10,
+                                60
+                        ));
+                    }
                 }
                 // 飞机射出子弹
                 shootAction();
@@ -119,6 +145,9 @@ public class Game extends JPanel {
 
             // 飞机移动
             aircraftsMoveAction();
+
+            // 道具移动
+            propsMoveAction();
 
             // 撞击检测
             crashCheckAction();
@@ -163,7 +192,12 @@ public class Game extends JPanel {
     }
 
     private void shootAction() {
-        // TODO 敌机射击
+        // 敌机射击
+        // 类似cpp中auto
+        // 引用抽象类指针
+        for(AbstractAircraft  enemyAircraft :  enemyAircrafts){
+            enemyBullets.addAll(enemyAircraft.shoot());
+        }
 
         // 英雄射击
         heroBullets.addAll(heroAircraft.shoot());
@@ -184,6 +218,12 @@ public class Game extends JPanel {
         }
     }
 
+    private void propsMoveAction(){
+        for (BaseProp prop : props){
+            prop.forward();
+        }
+    }
+
 
     /**
      * 碰撞检测：
@@ -192,7 +232,21 @@ public class Game extends JPanel {
      * 3. 英雄获得补给
      */
     private void crashCheckAction() {
-        // TODO 敌机子弹攻击英雄
+        // 敌机子弹攻击英雄
+        for (BaseBullet bullet : enemyBullets){
+            if (bullet.notValid()){
+                continue;
+            }
+            if (heroAircraft.notValid()){
+                break;
+            }
+            if (heroAircraft.crash(bullet)){
+                // 撞击到敌机子弹
+                // 损失一定生命值
+                heroAircraft.decreaseHp(bullet.getPower());
+                bullet.vanish();
+            }
+        }
 
         // 英雄子弹攻击敌机
         for (BaseBullet bullet : heroBullets) {
@@ -211,8 +265,34 @@ public class Game extends JPanel {
                     enemyAircraft.decreaseHp(bullet.getPower());
                     bullet.vanish();
                     if (enemyAircraft.notValid()) {
-                        // TODO 获得分数，产生道具补给
+                        //获得分数，产生道具补给
                         score += 10;
+                        if (enemyAircraft instanceof EliteEnemy){
+                            score += 10;
+                            double rand = Math.random();
+                            if (rand < bombPropProbability){
+                                props.add(new BombProp(
+                                        enemyAircraft.getLocationX(),
+                                        enemyAircraft.getLocationY(),
+                                        0,
+                                        6
+                                ));
+                            } else if (rand < bombPropProbability + hpPropProbability){
+                                props.add(new HpProp(
+                                        enemyAircraft.getLocationX(),
+                                        enemyAircraft.getLocationY(),
+                                        0,
+                                        6
+                                ));
+                            } else if ( rand <  bombPropProbability + hpPropProbability + firePropProbability){
+                                props.add(new FireProp(
+                                        enemyAircraft.getLocationX(),
+                                        enemyAircraft.getLocationY(),
+                                        0,
+                                        6
+                                ));
+                            }
+                        }
                     }
                 }
                 // 英雄机 与 敌机 相撞，均损毁
@@ -223,7 +303,28 @@ public class Game extends JPanel {
             }
         }
 
-        // Todo: 我方获得道具，道具生效
+        // 我方获得道具，道具生效
+        for (BaseProp prop : props){
+            if (prop.notValid()){
+                continue;
+            }
+            if (heroAircraft.notValid()){
+                break;
+            }
+            if (heroAircraft.crash(prop)){
+                if(prop instanceof HpProp){
+                    heroAircraft.increaseHP(prop.getActive());
+                }
+                // todo 其他道具效果
+                else if (prop instanceof BombProp){
+                    prop.getActive();
+                }
+                else if (prop instanceof FireProp){
+                    prop.getActive();
+                }
+                prop.vanish();
+            }
+        }
 
     }
 
@@ -238,6 +339,7 @@ public class Game extends JPanel {
         enemyBullets.removeIf(AbstractFlyingObject::notValid);
         heroBullets.removeIf(AbstractFlyingObject::notValid);
         enemyAircrafts.removeIf(AbstractFlyingObject::notValid);
+        props.removeIf(AbstractFlyingObject::notValid);
     }
 
 
@@ -267,6 +369,8 @@ public class Game extends JPanel {
         // 这样子弹显示在飞机的下层
         paintImageWithPositionRevised(g, enemyBullets);
         paintImageWithPositionRevised(g, heroBullets);
+
+        paintImageWithPositionRevised(g, props);
 
         paintImageWithPositionRevised(g, enemyAircrafts);
 

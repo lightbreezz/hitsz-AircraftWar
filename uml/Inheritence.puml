@@ -43,6 +43,7 @@ class HeroAircraft {
     + HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
     + forward():void
     + shoot():List<BaseBullet>
+    + increaseHP(int increase):void
 }
 
 AbstractAircraft <|-- HeroAircraft
@@ -54,6 +55,17 @@ class MobEnemy {
 }
 AbstractAircraft <|-- MobEnemy
 
+class EliteEnemy {
+    - shootNum:int
+    - power:int
+    - direction:int
+    + EliteEnemy(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+}
+AbstractAircraft <|-- EliteEnemy
+'EliteEnemy 精英怪
+'MobEnemy mobile enemy 小怪
 abstract class BaseBullet
 {
     - power:int
@@ -78,4 +90,37 @@ BaseBullet <|-- EnemyBullet
 AbstractFlyingObject <|-- AbstractAircraft
 AbstractFlyingObject <|-- BaseBullet
 
+'道具 props
+abstract class BaseProp
+{
+    + BaseProp(int locationX, int locationY, int speedX, int speedY)
+    + forward():void
+'    因为移动逻辑一样，所以直接在抽象类里面实现，如果不一样，可以单独实现
+'    + {abstract}active(HeroAircraft heroAircraft):void
+''    表示生效，作用在英雄机，无返回值
+    + {abstract} getActive():int
+ }
+
+
+class BombProp{
+    + BombProp(int locationX, int locationY, int speedX, int speedY)
+'    + active(HeroAircraft heroAircraft):void
+    + getActive():int
+}
+class FireProp{
+    + FireProp(int locationX, int locationY, int speedX, int speedY)
+'    + active(HeroAircraft heroAircraft):void
+    + getActive():int
+}
+class HpProp{
+    - hpIncrease:int
+    + HpProp(int locationX, int locationY, int speedX, int speedY)
+'    + active(HeroAircraft heroAircraft):void
+    + getActive():int
+}
+
+AbstractFlyingObject <|-- BaseProp
+BaseProp <|-- BombProp
+BaseProp <|-- FireProp
+BaseProp <|-- HpProp
 @enduml
