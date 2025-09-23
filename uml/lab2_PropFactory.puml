@@ -1,0 +1,56 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+interface PropFactory{
+    +{abstract}createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
+}
+class BombFactory{
+    +createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
+}
+class FireFactory{
+    +createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
+}
+class HpFactory{
+    +createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
+}
+'因为forward方法共用，所以使用抽象类
+abstract class BaseProp{
+    + BaseProp(int locationX, int locationY, int speedX, int speedY)
+    + forward():void
+    + {abstract} getActive():int
+}
+
+class BombProp{
+    + BombProp(int locationX, int locationY, int speedX, int speedY)
+'    + active(HeroAircraft heroAircraft):void
+    + getActive():int
+}
+class FireProp{
+    + FireProp(int locationX, int locationY, int speedX, int speedY)
+'    + active(HeroAircraft heroAircraft):void
+    + getActive():int
+}
+class HpProp{
+    - hpIncrease:int
+    + HpProp(int locationX, int locationY, int speedX, int speedY)
+'    + active(HeroAircraft heroAircraft):void
+    + getActive():int
+}
+PropFactory ..> BaseProp
+
+PropFactory <|.. BombFactory
+PropFactory <|.. FireFactory
+PropFactory <|.. HpFactory
+
+BombFactory..> BombProp:<<create>>
+FireFactory..> FireProp:<<create>>
+HpFactory..> HpProp:<<create>>
+
+BaseProp <|-- BombProp
+BaseProp <|-- FireProp
+BaseProp <|-- HpProp
+
+Game ..> PropFactory
+Game ..> BaseProp
+
+@enduml

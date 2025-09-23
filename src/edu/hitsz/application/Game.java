@@ -3,6 +3,13 @@ package edu.hitsz.application;
 import edu.hitsz.aircraft.*;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.basic.AbstractFlyingObject;
+import edu.hitsz.factory.enemy_factory.EliteEnemyFactory;
+import edu.hitsz.factory.enemy_factory.EnemyFactory;
+import edu.hitsz.factory.enemy_factory.MobEnemyFactory;
+import edu.hitsz.factory.prop_factory.BombFactory;
+import edu.hitsz.factory.prop_factory.FireFactory;
+import edu.hitsz.factory.prop_factory.HpFactory;
+import edu.hitsz.factory.prop_factory.PropFactory;
 import edu.hitsz.prop.*;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 
@@ -37,6 +44,14 @@ public class Game extends JPanel {
     private final List<BaseBullet> heroBullets;
     private final List<BaseBullet> enemyBullets;
     private final List<BaseProp> props;
+
+    // 工厂
+    private EnemyFactory mobEnemyFactory;
+    private EnemyFactory eliteEnemyFactory;
+    private PropFactory bombFactory;
+    private PropFactory hpFactory;
+    private PropFactory fireFactory;
+
 
     /**
      * 屏幕中出现的敌机最大数量
@@ -77,15 +92,32 @@ public class Game extends JPanel {
     private boolean gameOverFlag = false;
 
     public Game() {
-        heroAircraft = new HeroAircraft(
+//        heroAircraft = new HeroAircraft(
+//                Main.WINDOW_WIDTH / 2,
+//                Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight() ,
+//                0, 0, 100);
+        // 初始化英雄机参数（仅一次）
+        HeroAircraft.initInstance(
                 Main.WINDOW_WIDTH / 2,
-                Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight() ,
+                Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight(),
                 0, 0, 100);
+
+        // 获取单例实例
+        heroAircraft = HeroAircraft.getHeroInstance();
 
         enemyAircrafts = new LinkedList<>();
         heroBullets = new LinkedList<>();
         enemyBullets = new LinkedList<>();
         props = new LinkedList<>();
+
+        // 创建工厂
+        mobEnemyFactory = new MobEnemyFactory();
+        eliteEnemyFactory = new EliteEnemyFactory();
+
+        bombFactory = new BombFactory();
+        hpFactory = new HpFactory();
+        fireFactory = new FireFactory();
+
 
         /**
          * Scheduled 线程池，用于定时任务调度
@@ -118,8 +150,25 @@ public class Game extends JPanel {
 
                 if (enemyAircrafts.size() < enemyMaxNumber) {
                     double rand = Math.random();
+//                    if (rand > eliteEnemyProbability) {
+//                        enemyAircrafts.add(new MobEnemy(
+//                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
+//                                (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
+//                                0,
+//                                10,
+//                                30
+//                        ));
+//                    } else {
+//                        enemyAircrafts.add(new EliteEnemy(
+//                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
+//                                (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
+//                                5,
+//                                10,
+//                                60
+//                        ));
+//                    }
                     if (rand > eliteEnemyProbability) {
-                        enemyAircrafts.add(new MobEnemy(
+                        enemyAircrafts.add(mobEnemyFactory.createEnemy(
                                 (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
                                 (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
                                 0,
@@ -127,10 +176,10 @@ public class Game extends JPanel {
                                 30
                         ));
                     } else {
-                        enemyAircrafts.add(new EliteEnemy(
+                        enemyAircrafts.add(eliteEnemyFactory.createEnemy(
                                 (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
                                 (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
-                                0,
+                                5,
                                 10,
                                 60
                         ));
@@ -271,21 +320,21 @@ public class Game extends JPanel {
                             score += 10;
                             double rand = Math.random();
                             if (rand < bombPropProbability){
-                                props.add(new BombProp(
+                                props.add(bombFactory.createProp(
                                         enemyAircraft.getLocationX(),
                                         enemyAircraft.getLocationY(),
                                         0,
                                         6
                                 ));
                             } else if (rand < bombPropProbability + hpPropProbability){
-                                props.add(new HpProp(
+                                props.add(hpFactory.createProp(
                                         enemyAircraft.getLocationX(),
                                         enemyAircraft.getLocationY(),
                                         0,
                                         6
                                 ));
                             } else if ( rand <  bombPropProbability + hpPropProbability + firePropProbability){
-                                props.add(new FireProp(
+                                props.add(fireFactory.createProp(
                                         enemyAircraft.getLocationX(),
                                         enemyAircraft.getLocationY(),
                                         0,

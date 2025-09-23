@@ -1,0 +1,25 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+
+class HeroAircraft{
+    - {static} heroInstance:HeroAircraft
+    - {static} initLocationX:int
+    - {static} initLocationY:int
+    - {static} initSpeedX:int
+    - {static} initSpeedY:int
+    - {static} initHp:int
+    - shootNum:int
+    - power:int
+    - direction:int
+    - HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
+    + {static} getHeroInstance():HeroAircraft
+    + forward():void
+    + shoot():List<BaseBullet>
+    + increaseHP(int increase):void
+}
+
+HeroAircraft<--HeroAircraft
+
+Game-->HeroAircraft
+@enduml

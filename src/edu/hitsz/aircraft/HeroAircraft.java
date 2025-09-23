@@ -11,6 +11,13 @@ import java.util.List;
  * @author hitsz
  */
 public class HeroAircraft extends AbstractAircraft {
+    private volatile static HeroAircraft heroInstance;
+    // 用于存储初始化参数
+    private static int initLocationX = 150;
+    private static int initLocationY = 500;
+    private static int initSpeedX = 0;
+    private static int initSpeedY = 0;
+    private static int initHp = 100;
 
     /**攻击方式 */
 
@@ -29,6 +36,14 @@ public class HeroAircraft extends AbstractAircraft {
      */
     private int direction = -1;
 
+//    必须在 getHeroInstance() 之前调用，否则使用默认值
+    public static void initInstance(int locationX, int locationY, int speedX, int speedY, int hp) {
+        initLocationX = locationX;
+        initLocationY = locationY;
+        initSpeedX = speedX;
+        initSpeedY = speedY;
+        initHp = hp;
+    }
     /**
      * @param locationX 英雄机位置x坐标
      * @param locationY 英雄机位置y坐标
@@ -36,8 +51,19 @@ public class HeroAircraft extends AbstractAircraft {
      * @param speedY 英雄机射出的子弹的基准速度（英雄机无特定速度）
      * @param hp    初始生命值
      */
-    public HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp) {
+    private HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp) {
         super(locationX, locationY, speedX, speedY, hp);
+    }
+
+    public static HeroAircraft getHeroInstance() {
+        if(heroInstance == null){
+            synchronized (HeroAircraft.class){
+                if(heroInstance == null){
+                    heroInstance = new HeroAircraft(initLocationX, initLocationY, initSpeedX, initSpeedY, initHp);
+                }
+            }
+        }
+        return heroInstance;
     }
 
     @Override

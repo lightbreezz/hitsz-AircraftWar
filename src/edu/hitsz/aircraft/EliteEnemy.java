@@ -14,13 +14,13 @@ import java.util.List;
  *
  * @author cqh
  */
-public class EliteEnemy extends AbstractAircraft{
+public class EliteEnemy extends Enemy{
     /**攻击方式 */
 
     /**
      * 子弹一次发射数量
      */
-    private int shootNum = 1;
+    private int shootNum = 10;
     /**
      * 子弹伤害
      */
@@ -38,7 +38,7 @@ public class EliteEnemy extends AbstractAircraft{
      * @param hp    初始生命值
      */
 
-    public EliteEnemy(int locationX, int locationY, int speedX, int speedY, int hp) {
+    public  EliteEnemy(int locationX, int locationY, int speedX, int speedY, int hp) {
         super(locationX, locationY, speedX, speedY, hp);
     }
     @Override
