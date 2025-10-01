@@ -17,14 +17,14 @@ public class HeroAircraft extends AbstractAircraft {
     private static int initLocationY = 500;
     private static int initSpeedX = 0;
     private static int initSpeedY = 0;
-    private static int initHp = 100;
+    private static int initHp = 500;
 
     /**攻击方式 */
 
     /**
      * 子弹一次发射数量
      */
-    private int shootNum = 5;
+    private int shootNum = 1;
 
     /**
      * 子弹伤害
@@ -35,6 +35,8 @@ public class HeroAircraft extends AbstractAircraft {
      * 子弹射击方向 (向上发射：1，向下发射：-1)
      */
     private int direction = -1;
+
+    private int maxShootNum = 6;
 
 //    必须在 getHeroInstance() 之前调用，否则使用默认值
     public static void initInstance(int locationX, int locationY, int speedX, int speedY, int hp) {
@@ -96,10 +98,19 @@ public class HeroAircraft extends AbstractAircraft {
      * 只有英雄机可以加血
      */
 
-    public void increaseHP(int increase){
-        hp += increase;
+    public void increaseHP(int increasehp){
+        hp += increasehp;
         if(hp > maxHp){
             hp = maxHp;
+        }
+    }
+    /**
+     * 增加弹药，不超过6枚
+     */
+    public void increaseShootNum(int increasenum){
+        shootNum += increasenum;
+        if(shootNum > maxShootNum){
+            shootNum = maxShootNum;
         }
     }
 

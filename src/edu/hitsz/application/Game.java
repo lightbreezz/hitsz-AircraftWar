@@ -3,9 +3,7 @@ package edu.hitsz.application;
 import edu.hitsz.aircraft.*;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.basic.AbstractFlyingObject;
-import edu.hitsz.factory.enemy_factory.EliteEnemyFactory;
-import edu.hitsz.factory.enemy_factory.EnemyFactory;
-import edu.hitsz.factory.enemy_factory.MobEnemyFactory;
+import edu.hitsz.factory.enemy_factory.*;
 import edu.hitsz.factory.prop_factory.BombFactory;
 import edu.hitsz.factory.prop_factory.FireFactory;
 import edu.hitsz.factory.prop_factory.HpFactory;
@@ -48,6 +46,8 @@ public class Game extends JPanel {
     // 工厂
     private EnemyFactory mobEnemyFactory;
     private EnemyFactory eliteEnemyFactory;
+    private EnemyFactory elitePlusEnemyFactory;
+    private BossEnemyFactory bossEnemyFactory;
     private PropFactory bombFactory;
     private PropFactory hpFactory;
     private PropFactory fireFactory;
@@ -80,10 +80,18 @@ public class Game extends JPanel {
     // 每隔一定周期随机产生一架普通敌机或精英敌机；
      private double eliteEnemyProbability = 0.2;
     // 精英敌机坠毁后随机产生某种向下飞行的道具（或不产生）
-    private double firePropProbability = 0.2;
-    private double bombPropProbability = 0.2;
-    private double hpPropProbability = 0.5;
+    private double elitePlusEnemyProbability = 0.1;
+    private double firePropProbability = 0.3;
+    private double bombPropProbability = 0.3;
+    private double hpPropProbability = 0.3;
     private double npPropProbability = 0.1;
+    // boss机出现的分数阈值
+    private  int bossAppearScore = 600;
+    // 这里原本想设置单例模式，但是前后两个boss机不一样，而且后面可以随着分数变化boss属性，因此使用工厂模式
+    private  boolean hasBoss = false;
+    // 为了让boss多次出现，直接设置一个boss出现次数，与分数有关系
+    private int bossAppearcnt = 0;
+
 
 
     /**
@@ -100,7 +108,7 @@ public class Game extends JPanel {
         HeroAircraft.initInstance(
                 Main.WINDOW_WIDTH / 2,
                 Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight(),
-                0, 0, 100);
+                0, 0, 5000);
 
         // 获取单例实例
         heroAircraft = HeroAircraft.getHeroInstance();
@@ -113,6 +121,8 @@ public class Game extends JPanel {
         // 创建工厂
         mobEnemyFactory = new MobEnemyFactory();
         eliteEnemyFactory = new EliteEnemyFactory();
+        elitePlusEnemyFactory = new ElitePlusEnemyFactory();
+        bossEnemyFactory = new BossEnemyFactory();
 
         bombFactory = new BombFactory();
         hpFactory = new HpFactory();
@@ -167,7 +177,7 @@ public class Game extends JPanel {
 //                                60
 //                        ));
 //                    }
-                    if (rand > eliteEnemyProbability) {
+                    if (rand > eliteEnemyProbability + elitePlusEnemyProbability) {
                         enemyAircrafts.add(mobEnemyFactory.createEnemy(
                                 (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
                                 (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
@@ -175,18 +185,40 @@ public class Game extends JPanel {
                                 10,
                                 30
                         ));
-                    } else {
+                    } else if (rand > elitePlusEnemyProbability){
+//                        System.out.println("elite");
                         enemyAircrafts.add(eliteEnemyFactory.createEnemy(
                                 (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
                                 (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
+                                0,
+                                5,
+                                40
+                        ));
+                    } else {
+//                        System.out.println("eliteplus");
+                        enemyAircrafts.add(elitePlusEnemyFactory.createEnemy(
+                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_PLUS_ENEMY_IMAGE.getWidth())),
+                                (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
                                 5,
                                 10,
-                                60
+                                50
                         ));
                     }
                 }
                 // 飞机射出子弹
                 shootAction();
+            }
+            // 判断boss是否出现，由分数控制，所以放在外面
+            if (score >= bossAppearScore && score >= bossAppearcnt * bossAppearScore && hasBoss == false) {
+                bossAppearcnt += 1;
+                hasBoss = true;
+                enemyAircrafts.add(bossEnemyFactory.createEnemy(
+                        (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.BOSS_ENEMY_IAMGE.getWidth())),
+                        (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
+                        5,
+                        0,
+                        500
+                ));
             }
 
             // 子弹移动
@@ -273,6 +305,56 @@ public class Game extends JPanel {
         }
     }
 
+    private void addProp(AbstractAircraft enemyAircraft) {
+        double rand = Math.random();
+        if (rand < bombPropProbability) {
+            props.add(bombFactory.createProp(
+                    enemyAircraft.getLocationX(),
+                    enemyAircraft.getLocationY(),
+                    0,
+                    6
+            ));
+        } else if (rand < bombPropProbability + hpPropProbability) {
+            props.add(hpFactory.createProp(
+                    enemyAircraft.getLocationX(),
+                    enemyAircraft.getLocationY(),
+                    0,
+                    6
+            ));
+        } else if (rand < bombPropProbability + hpPropProbability + firePropProbability) {
+            props.add(fireFactory.createProp(
+                    enemyAircraft.getLocationX(),
+                    enemyAircraft.getLocationY(),
+                    0,
+                    6
+            ));
+        }
+    }
+
+    private  void  validProp() {
+        // 道具生效
+        for (BaseProp prop : props){
+            if (prop.notValid()){
+                continue;
+            }
+            if (heroAircraft.notValid()){
+                break;
+            }
+            if (heroAircraft.crash(prop)){
+                if(prop instanceof HpProp){
+                    heroAircraft.increaseHP(prop.getActive());
+                }
+                else if (prop instanceof BombProp){
+                    prop.getActive();
+                }
+                else if (prop instanceof FireProp){
+                    heroAircraft.increaseShootNum(prop.getActive());
+                }
+                prop.vanish();
+            }
+        }
+    }
+
 
     /**
      * 碰撞检测：
@@ -315,32 +397,20 @@ public class Game extends JPanel {
                     bullet.vanish();
                     if (enemyAircraft.notValid()) {
                         //获得分数，产生道具补给
-                        score += 10;
-                        if (enemyAircraft instanceof EliteEnemy){
+                        if (enemyAircraft instanceof EliteEnemy) {
+                            score += 30;
+                            addProp(enemyAircraft);
+                        } else if (enemyAircraft instanceof ElitePlusEnemy) {
+                            score += 50;
+                            addProp(enemyAircraft);
+                        } else if (enemyAircraft instanceof BossEnemy) {
+                            score += 100;
+                            addProp(enemyAircraft);
+                            addProp(enemyAircraft);
+                            addProp(enemyAircraft);
+                            hasBoss = false;
+                        } else if (enemyAircraft instanceof MobEnemy) {
                             score += 10;
-                            double rand = Math.random();
-                            if (rand < bombPropProbability){
-                                props.add(bombFactory.createProp(
-                                        enemyAircraft.getLocationX(),
-                                        enemyAircraft.getLocationY(),
-                                        0,
-                                        6
-                                ));
-                            } else if (rand < bombPropProbability + hpPropProbability){
-                                props.add(hpFactory.createProp(
-                                        enemyAircraft.getLocationX(),
-                                        enemyAircraft.getLocationY(),
-                                        0,
-                                        6
-                                ));
-                            } else if ( rand <  bombPropProbability + hpPropProbability + firePropProbability){
-                                props.add(fireFactory.createProp(
-                                        enemyAircraft.getLocationX(),
-                                        enemyAircraft.getLocationY(),
-                                        0,
-                                        6
-                                ));
-                            }
                         }
                     }
                 }
@@ -352,29 +422,7 @@ public class Game extends JPanel {
             }
         }
 
-        // 我方获得道具，道具生效
-        for (BaseProp prop : props){
-            if (prop.notValid()){
-                continue;
-            }
-            if (heroAircraft.notValid()){
-                break;
-            }
-            if (heroAircraft.crash(prop)){
-                if(prop instanceof HpProp){
-                    heroAircraft.increaseHP(prop.getActive());
-                }
-                // todo 其他道具效果
-                else if (prop instanceof BombProp){
-                    prop.getActive();
-                }
-                else if (prop instanceof FireProp){
-                    prop.getActive();
-                }
-                prop.vanish();
-            }
-        }
-
+        validProp();
     }
 
     /**

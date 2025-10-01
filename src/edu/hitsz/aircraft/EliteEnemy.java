@@ -3,7 +3,6 @@ package edu.hitsz.aircraft;
 import edu.hitsz.application.Main;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.bullet.EnemyBullet;
-import edu.hitsz.bullet.HeroBullet;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -20,7 +19,7 @@ public class EliteEnemy extends Enemy{
     /**
      * 子弹一次发射数量
      */
-    private int shootNum = 10;
+    private int shootNum = 1;
     /**
      * 子弹伤害
      */

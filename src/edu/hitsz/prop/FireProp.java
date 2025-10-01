@@ -7,6 +7,6 @@ public class FireProp extends BaseProp{
 
     public int getActive() {
         System.out.println("FireSupply active!");
-        return 0;
+        return 1;   //增加一个子弹
     }
 }
