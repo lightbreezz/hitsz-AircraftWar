@@ -3,6 +3,7 @@ package edu.hitsz.aircraft;
 import edu.hitsz.application.Main;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.bullet.EnemyBullet;
+import edu.hitsz.strategy.RingShootStrategy;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -39,6 +40,7 @@ public class BossEnemy extends Enemy{
 
     public  BossEnemy(int locationX, int locationY, int speedX, int speedY, int hp) {
         super(locationX, locationY, speedX, speedY, hp);
+        setShootStrategy(new RingShootStrategy());
     }
     @Override
     public void forward() {
@@ -55,30 +57,10 @@ public class BossEnemy extends Enemy{
     private int cnt = 0;
     @Override
     public List<BaseBullet> shoot() {
-        List<BaseBullet> res = new LinkedList<>();
-        int x = this.getLocationX();
-        int y = this.getLocationY() + direction*2;
-        int r = 120;
-        int v = 5;
-        BaseBullet bullet;
-        if (cnt % 5 != 0){
-            cnt++;
-            return res;
-        }
-        for(int i=0; i<shootNum; i++){
-            // 子弹发射位置相对飞机位置向前偏移
-            // 多个子弹环形分散
-            double angle = 2 * Math.PI * i/shootNum;
-            // 得强转成int
-            int bulletX = x + (int)(r*Math.cos(angle));
-            int bulletY = y + (int)(r*Math.sin(angle));
-            int speedX = (int)(v*Math.cos(angle));
-            int speedY = (int)(v*Math.sin(angle));
-            bullet = new EnemyBullet(bulletX , bulletY, speedX, speedY, power);
-            res.add(bullet);
-        }
-        cnt++;
-        return res;
-
+        int x = getLocationX();
+        int y = getLocationY();
+        int speedX = getSpeedX();
+        int speedY = getSpeedY();
+        return shootStrategy.doShoot(x, y, speedX, speedY, direction, shootNum, power);
     }
 }

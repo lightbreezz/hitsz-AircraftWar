@@ -1,0 +1,51 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+abstract class AbstractAircraft
+{
+	# maxHp:int
+    # hp:int
+'    strategy 需要实体，因此创建prop工厂
+'    # propfactory:PropFactory
+'    私有对象
+    # shootStrategy:ShootStrategy
+    + AbstractAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
+    + decreaseHp(int decrease):void
+    + getHp():int
+    + setShootStrategy(ShootStrategy strategy):void
+'    需要传入飞机的参数
+    + {abstract} shoot(int direction, int shootNum, int power):List<BaseBullet>
+ }
+
+ interface ShootStrategy
+ {
+     + doShoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+ }
+
+class StraightShootStrategy
+{
+    + doShoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+}
+
+class ScatterShootStrategy
+{
+    + doShoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+}
+
+class NoneShootStrategy
+{
+    + doShoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+}
+
+class RingShootStrategy
+{
+    + doShoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+}
+
+ShootStrategy <|.l. ScatterShootStrategy
+ShootStrategy <|.r. StraightShootStrategy
+ShootStrategy <|.. NoneShootStrategy
+ShootStrategy <|.. RingShootStrategy
+AbstractAircraft o--> ShootStrategy
+
+@enduml

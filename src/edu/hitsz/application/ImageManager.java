@@ -5,6 +5,7 @@ import edu.hitsz.aircraft.*;
 import edu.hitsz.bullet.EnemyBullet;
 import edu.hitsz.bullet.HeroBullet;
 import edu.hitsz.prop.BombProp;
+import edu.hitsz.prop.FirePlusProp;
 import edu.hitsz.prop.FireProp;
 import edu.hitsz.prop.HpProp;
 
@@ -40,6 +41,8 @@ public class ImageManager {
     public static BufferedImage HP_PROP_IMAGE;
     public static BufferedImage BOMB_PROP_IMAGE;
     public static BufferedImage FIRE_PROP_IMAGE;
+    public static BufferedImage FIRE_PLUS_PROP_IMAGE;
+
 
 
     static {
@@ -57,6 +60,7 @@ public class ImageManager {
             HP_PROP_IMAGE = ImageIO.read(new FileInputStream("src/images/prop_blood.png"));
             BOMB_PROP_IMAGE = ImageIO.read(new FileInputStream("src/images/prop_bomb.png"));
             FIRE_PROP_IMAGE = ImageIO.read(new FileInputStream("src/images/prop_bullet.png"));
+            FIRE_PLUS_PROP_IMAGE = ImageIO.read(new FileInputStream("src/images/prop_bulletPlus.png"));
 
             CLASSNAME_IMAGE_MAP.put(HeroAircraft.class.getName(), HERO_IMAGE);
             CLASSNAME_IMAGE_MAP.put(MobEnemy.class.getName(), MOB_ENEMY_IMAGE);
@@ -68,6 +72,7 @@ public class ImageManager {
             CLASSNAME_IMAGE_MAP.put(HpProp.class.getName(),HP_PROP_IMAGE);
             CLASSNAME_IMAGE_MAP.put(BombProp.class.getName(),BOMB_PROP_IMAGE);
             CLASSNAME_IMAGE_MAP.put(FireProp.class.getName(),FIRE_PROP_IMAGE);
+            CLASSNAME_IMAGE_MAP.put(FirePlusProp.class.getName(), FIRE_PLUS_PROP_IMAGE);
 
         } catch (IOException e) {
             e.printStackTrace();

@@ -1,19 +1,23 @@
 package edu.hitsz.application;
 
+import edu.hitsz.DAO.Record;
+import edu.hitsz.DAO.RecordDao;
+import edu.hitsz.DAO.RecordDaoImpl;
 import edu.hitsz.aircraft.*;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.factory.enemy_factory.*;
-import edu.hitsz.factory.prop_factory.BombFactory;
-import edu.hitsz.factory.prop_factory.FireFactory;
-import edu.hitsz.factory.prop_factory.HpFactory;
-import edu.hitsz.factory.prop_factory.PropFactory;
+import edu.hitsz.factory.prop_factory.*;
 import edu.hitsz.prop.*;
+import edu.hitsz.strategy.RingShootStrategy;
+import edu.hitsz.strategy.ScatterShootStrategy;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.*;
@@ -26,6 +30,8 @@ import java.util.concurrent.*;
 public class Game extends JPanel {
 
     private int backGroundTop = 0;
+
+    private RecordDao recordDao;
 
     /**
      * Scheduled 线程池，用于任务调度
@@ -51,6 +57,7 @@ public class Game extends JPanel {
     private PropFactory bombFactory;
     private PropFactory hpFactory;
     private PropFactory fireFactory;
+    private PropFactory firePlusFactory;
 
 
     /**
@@ -81,10 +88,11 @@ public class Game extends JPanel {
      private double eliteEnemyProbability = 0.2;
     // 精英敌机坠毁后随机产生某种向下飞行的道具（或不产生）
     private double elitePlusEnemyProbability = 0.1;
-    private double firePropProbability = 0.3;
-    private double bombPropProbability = 0.3;
-    private double hpPropProbability = 0.3;
-    private double npPropProbability = 0.1;
+    private double firePropProbability = 0.2;
+    private double bombPropProbability = 0.2;
+    private double hpPropProbability = 0.2;
+    private double firePlusPropProbability = 0.2;
+    private double npPropProbability = 0.2;
     // boss机出现的分数阈值
     private  int bossAppearScore = 600;
     // 这里原本想设置单例模式，但是前后两个boss机不一样，而且后面可以随着分数变化boss属性，因此使用工厂模式
@@ -127,6 +135,13 @@ public class Game extends JPanel {
         bombFactory = new BombFactory();
         hpFactory = new HpFactory();
         fireFactory = new FireFactory();
+        firePlusFactory = new FirePlusFactory();
+
+        try {
+            recordDao = new RecordDaoImpl();
+        } catch (IOException e){
+            throw new RuntimeException("Failed to initialize record DAO", e);
+        }
 
 
         /**
@@ -244,6 +259,15 @@ public class Game extends JPanel {
                 // 游戏结束
                 executorService.shutdown();
                 gameOverFlag = true;
+                Date date = new Date();
+                SimpleDateFormat formatter = new SimpleDateFormat("MM-dd HH:mm");
+                Record record = new Record("testUserName", score, formatter.format(date));
+                try {
+                    recordDao.add(record);
+                    recordDao.printAll();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
                 System.out.println("Game Over!");
             }
 
@@ -328,6 +352,13 @@ public class Game extends JPanel {
                     0,
                     6
             ));
+        } else if (rand < bombPropProbability + hpPropProbability + firePropProbability + firePlusPropProbability) {
+            props.add(firePlusFactory.createProp(
+                    enemyAircraft.getLocationX(),
+                    enemyAircraft.getLocationY(),
+                    0,
+                    6
+            ));
         }
     }
 
@@ -348,7 +379,11 @@ public class Game extends JPanel {
                     prop.getActive();
                 }
                 else if (prop instanceof FireProp){
+                    heroAircraft.setShootStrategy(new ScatterShootStrategy());
                     heroAircraft.increaseShootNum(prop.getActive());
+                }
+                else if (prop instanceof FirePlusProp) {
+                    heroAircraft.setShootStrategy(new RingShootStrategy());
                 }
                 prop.vanish();
             }

@@ -2,6 +2,8 @@ package edu.hitsz.aircraft;
 
 import edu.hitsz.application.Main;
 import edu.hitsz.bullet.BaseBullet;
+import edu.hitsz.strategy.NoneShootStrategy;
+import edu.hitsz.strategy.RingShootStrategy;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.List;
 public class MobEnemy extends Enemy {
     public MobEnemy(int locationX, int locationY, int speedX, int speedY, int hp) {
         super(locationX, locationY, speedX, speedY, hp);
+        setShootStrategy(new NoneShootStrategy());
     }
 
     @Override
@@ -28,7 +31,11 @@ public class MobEnemy extends Enemy {
 
     @Override
     public List<BaseBullet> shoot() {
-        return new LinkedList<>();
+        int x = getLocationX();
+        int y = getLocationY();
+        int speedX = getSpeedX();
+        int speedY = getSpeedY();
+        return shootStrategy.doShoot(x, y, speedX, speedY, 0, 0, 0);
     }
 
 }

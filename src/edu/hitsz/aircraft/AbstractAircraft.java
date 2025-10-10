@@ -2,6 +2,8 @@ package edu.hitsz.aircraft;
 
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.basic.AbstractFlyingObject;
+import edu.hitsz.factory.prop_factory.PropFactory;
+import edu.hitsz.strategy.ShootStrategy;
 
 import java.util.List;
 
@@ -17,6 +19,8 @@ public abstract class AbstractAircraft extends AbstractFlyingObject {
      */
     protected int maxHp;
     protected int hp;
+//    protected PropFactory propFactory;
+    protected ShootStrategy shootStrategy;
 
     public AbstractAircraft(int locationX, int locationY, int speedX, int speedY, int hp) {
         super(locationX, locationY, speedX, speedY);
@@ -43,7 +47,11 @@ public abstract class AbstractAircraft extends AbstractFlyingObject {
      *  可射击对象需实现，返回子弹
      *  非可射击对象空实现，返回null
      */
+    public void setShootStrategy(ShootStrategy strategy){
+        this.shootStrategy = strategy;
+    }
     public abstract List<BaseBullet> shoot();
+
 
 }
 

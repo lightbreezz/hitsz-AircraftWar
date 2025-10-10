@@ -2,6 +2,10 @@ package edu.hitsz.aircraft;
 
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.bullet.HeroBullet;
+import edu.hitsz.strategy.RingShootStrategy;
+import edu.hitsz.strategy.ScatterShootStrategy;
+import edu.hitsz.strategy.ShootStrategy;
+import edu.hitsz.strategy.StraightShootStrategy;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -55,6 +59,7 @@ public class HeroAircraft extends AbstractAircraft {
      */
     private HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp) {
         super(locationX, locationY, speedX, speedY, hp);
+        setShootStrategy(new StraightShootStrategy());
     }
 
     public static HeroAircraft getHeroInstance() {
@@ -79,19 +84,18 @@ public class HeroAircraft extends AbstractAircraft {
      * @return 射击出的子弹List
      */
     public List<BaseBullet> shoot() {
-        List<BaseBullet> res = new LinkedList<>();
-        int x = this.getLocationX();
-        int y = this.getLocationY() + direction*2;
-        int speedX = 0;
-        int speedY = this.getSpeedY() + direction*5;
-        BaseBullet bullet;
-        for(int i=0; i<shootNum; i++){
-            // 子弹发射位置相对飞机位置向前偏移
-            // 多个子弹横向分散
-            bullet = new HeroBullet(x + (i*2 - shootNum + 1)*10, y, speedX, speedY, power);
-            res.add(bullet);
+        int x = getLocationX();
+        int y = getLocationY();
+        int speedX = getSpeedX();
+        int speedY = getSpeedY();
+        if (shootStrategy instanceof StraightShootStrategy){
+            return shootStrategy.doShoot(x, y, speedX, speedY, direction, shootNum, power);
+        } else if (shootStrategy instanceof ScatterShootStrategy){
+            return shootStrategy.doShoot(x, y, speedX, speedY, direction, shootNum, power);
+        } else {
+            int newShootNum = 12;
+            return shootStrategy.doShoot(x, y, speedX, speedY, direction, newShootNum, power);
         }
-        return res;
     }
 
     /**
