@@ -1,5 +1,8 @@
 package edu.hitsz.application;
 
+import edu.hitsz.Game.Game;
+import edu.hitsz.Swing.Menu;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -11,6 +14,9 @@ public class Main {
 
     public static final int WINDOW_WIDTH = 512;
     public static final int WINDOW_HEIGHT = 768;
+
+    public static final CardLayout cardLayout = new CardLayout();
+    public static final JPanel mainPanel = new JPanel(cardLayout);
 
     public static void main(String[] args) {
 
@@ -25,10 +31,15 @@ public class Main {
         frame.setBounds(((int) screenSize.getWidth() - WINDOW_WIDTH) / 2, 0,
                 WINDOW_WIDTH, WINDOW_HEIGHT);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // 上面做好了窗口的设置，下面控制窗口的显示
 
-        Game game = new Game();
-        frame.add(game);
+        frame.add(mainPanel);
+        Menu menu = new Menu();
+        mainPanel.add(menu.getMainPanel());
         frame.setVisible(true);
-        game.action();
+//        Game game = new Game();
+//        frame.add(game);
+//        frame.setVisible(true);
+//        game.action();
     }
 }

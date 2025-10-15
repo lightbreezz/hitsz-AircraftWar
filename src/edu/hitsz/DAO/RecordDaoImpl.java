@@ -7,10 +7,17 @@ import java.util.List;
 
 public class RecordDaoImpl implements RecordDao {
     private File file;
-    private String path = "src/edu/hitsz/DAO/Record.dat";
+    private int level;
+    private String path = "src/edu/hitsz/DAO/Record_easy.dat";
     // 构造函数
-    public RecordDaoImpl() throws IOException {
-        file = new File(path);
+    public RecordDaoImpl(int level) throws IOException {
+        switch (level) {
+            case 1: this.path = "src/edu/hitsz/DAO/Record_easy.dat"; break;
+            case 2: this.path = "src/edu/hitsz/DAO/Record_medium.dat"; break;
+            case 3: this.path = "src/edu/hitsz/DAO/Record_hard.dat"; break;
+        }
+        this.level = level;
+        this.file = new File(path);
         if (!file.exists())
             file.createNewFile(); // 最后统一保存
     }

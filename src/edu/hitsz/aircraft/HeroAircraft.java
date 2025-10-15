@@ -40,7 +40,7 @@ public class HeroAircraft extends AbstractAircraft {
      */
     private int direction = -1;
 
-    private int maxShootNum = 6;
+    private int maxShootNum = 1;
 
 //    必须在 getHeroInstance() 之前调用，否则使用默认值
     public static void initInstance(int locationX, int locationY, int speedX, int speedY, int hp) {
@@ -91,18 +91,19 @@ public class HeroAircraft extends AbstractAircraft {
         if (shootStrategy instanceof StraightShootStrategy){
             return shootStrategy.doShoot(x, y, speedX, speedY, direction, shootNum, power);
         } else if (shootStrategy instanceof ScatterShootStrategy){
-            return shootStrategy.doShoot(x, y, speedX, speedY, direction, shootNum, power);
+            int scatterShootNum = 3;
+            return shootStrategy.doShoot(x, y, speedX, speedY, direction, scatterShootNum, power);
         } else {
-            int newShootNum = 12;
-            return shootStrategy.doShoot(x, y, speedX, speedY, direction, newShootNum, power);
+            int ringShootNum = 12;
+            return shootStrategy.doShoot(x, y, speedX, speedY, direction, ringShootNum, power);
         }
     }
 
     /**
      * 只有英雄机可以加血
      */
-
-    public void increaseHP(int increasehp){
+    @Override
+    public void increaseHp(int increasehp){
         hp += increasehp;
         if(hp > maxHp){
             hp = maxHp;

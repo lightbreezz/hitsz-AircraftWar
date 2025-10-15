@@ -1,12 +1,29 @@
 package edu.hitsz.prop;
 
+import edu.hitsz.aircraft.AbstractAircraft;
+import edu.hitsz.application.MusicPlayer;
+import edu.hitsz.strategy.RingShootStrategy;
+import edu.hitsz.strategy.StraightShootStrategy;
+
 public class FirePlusProp extends BaseProp{
     public FirePlusProp(int locationX, int locationY, int speedX, int speedY) {
         super(locationX, locationY, speedX, speedY);
     }
 
-    public int getActive() {
-        System.out.println("FirePlusSupply active!");
-        return 1;   //增加一个子弹
+    public void effect(AbstractAircraft aircraft, boolean turnOn) {
+        if(turnOn)
+            MusicPlayer.getInstance().playMusicOnce("src/videos/get_supply.wav");
+        // 开启一个线程
+        Runnable r = ()->{
+            aircraft.setShootStrategy(new RingShootStrategy());
+            try {
+                Thread.sleep(3000); // 休眠3秒
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            aircraft.setShootStrategy(new StraightShootStrategy()); // 3秒后恢复原来的射击方式
+        };
+        new Thread(r).start();
+        return ;
     }
 }

@@ -14,6 +14,7 @@ public interface RecordDao {
     abstract public void save(List<Record> records) throws IOException;
     // 删除新的数据
     abstract public void delete(String name) throws IOException;
+//    abstract public void delete(Record record) throws IOException;
     // 打印所有数据
     abstract public void printAll() throws IOException;
 

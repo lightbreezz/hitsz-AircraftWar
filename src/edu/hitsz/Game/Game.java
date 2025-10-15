@@ -1,9 +1,11 @@
-package edu.hitsz.application;
+package edu.hitsz.Game;
 
 import edu.hitsz.DAO.Record;
 import edu.hitsz.DAO.RecordDao;
 import edu.hitsz.DAO.RecordDaoImpl;
+import edu.hitsz.Swing.RankList;
 import edu.hitsz.aircraft.*;
+import edu.hitsz.application.*;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.factory.enemy_factory.*;
@@ -31,7 +33,8 @@ public class Game extends JPanel {
 
     private int backGroundTop = 0;
 
-    private RecordDao recordDao;
+    protected RecordDao recordDao;
+    protected int difficultyLevel = 1;
 
     /**
      * Scheduled 线程池，用于任务调度
@@ -94,13 +97,15 @@ public class Game extends JPanel {
     private double firePlusPropProbability = 0.2;
     private double npPropProbability = 0.2;
     // boss机出现的分数阈值
-    private  int bossAppearScore = 600;
+    private  int bossAppearScore = 400;
     // 这里原本想设置单例模式，但是前后两个boss机不一样，而且后面可以随着分数变化boss属性，因此使用工厂模式
     private  boolean hasBoss = false;
     // 为了让boss多次出现，直接设置一个boss出现次数，与分数有关系
     private int bossAppearcnt = 0;
+    private boolean turnOnMusic = false;
 
-
+    MusicThread bgmMusicThread = null;
+    MusicThread bossMusicThread = null;
 
     /**
      * 游戏结束标志
@@ -108,6 +113,11 @@ public class Game extends JPanel {
     private boolean gameOverFlag = false;
 
     public Game() {
+        turnOnMusic = MusicPlayer.getInstance().getMusicOption();
+        if (turnOnMusic) {
+            bgmMusicThread = MusicPlayer.getInstance().init("src/videos/bgm.wav");
+            MusicPlayer.getInstance().playMusic(bgmMusicThread);
+        }
 //        heroAircraft = new HeroAircraft(
 //                Main.WINDOW_WIDTH / 2,
 //                Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight() ,
@@ -137,11 +147,11 @@ public class Game extends JPanel {
         fireFactory = new FireFactory();
         firePlusFactory = new FirePlusFactory();
 
-        try {
-            recordDao = new RecordDaoImpl();
-        } catch (IOException e){
-            throw new RuntimeException("Failed to initialize record DAO", e);
-        }
+//        try {
+//            recordDao = new RecordDaoImpl(difficultyLevel);
+//        } catch (IOException e){
+//            throw new RuntimeException("Failed to initialize record DAO", e);
+//        }
 
 
         /**
@@ -227,12 +237,15 @@ public class Game extends JPanel {
             if (score >= bossAppearScore && score >= bossAppearcnt * bossAppearScore && hasBoss == false) {
                 bossAppearcnt += 1;
                 hasBoss = true;
+                if (turnOnMusic) {
+                    bossMusicThread = MusicPlayer.getInstance().playMusicOnce("src/videos/bgm_boss.wav");
+                }
                 enemyAircrafts.add(bossEnemyFactory.createEnemy(
                         (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.BOSS_ENEMY_IAMGE.getWidth())),
                         (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
                         5,
                         0,
-                        500
+                        200
                 ));
             }
 
@@ -259,16 +272,38 @@ public class Game extends JPanel {
                 // 游戏结束
                 executorService.shutdown();
                 gameOverFlag = true;
-                Date date = new Date();
-                SimpleDateFormat formatter = new SimpleDateFormat("MM-dd HH:mm");
-                Record record = new Record("testUserName", score, formatter.format(date));
-                try {
-                    recordDao.add(record);
-                    recordDao.printAll();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+                if(turnOnMusic) {
+                    if (bgmMusicThread != null) {
+                        MusicPlayer.getInstance().stopMusic(bgmMusicThread);
+                    }
+                    if (bossMusicThread != null) {
+                        MusicPlayer.getInstance().stopMusic(bossMusicThread);
+                    }
+                    MusicPlayer.getInstance().playMusicOnce("src/videos/game_over.wav");
                 }
                 System.out.println("Game Over!");
+//                RankList rankList = new RankList(difficultyLevel);
+//                Main.mainPanel.add(rankList.getMainPanel());
+//                Main.cardLayout.last(Main.mainPanel);
+//                // show + add + show
+//                rankList.showRank();
+//                rankList.getInput(this.score);
+//                rankList.showRank();
+                SwingUtilities.invokeLater(() -> {
+                    RankList rankList = new RankList(difficultyLevel);
+                    String cardName = "rank";
+                    // 使用命名卡片添加并显示（避免使用 cardLayout.last）
+                    Main.mainPanel.add(rankList.getMainPanel(), cardName);
+                    Main.cardLayout.show(Main.mainPanel, cardName);
+                    // 确保布局刷新
+                    Main.mainPanel.revalidate();
+                    Main.mainPanel.repaint();
+
+                    // 安全地在 EDT 中调用 RankList 的方法（包含 JOptionPane）
+                    rankList.showRank();
+                    rankList.getInput(this.score);
+                    rankList.showRank();
+                });
             }
 
         };
@@ -372,19 +407,7 @@ public class Game extends JPanel {
                 break;
             }
             if (heroAircraft.crash(prop)){
-                if(prop instanceof HpProp){
-                    heroAircraft.increaseHP(prop.getActive());
-                }
-                else if (prop instanceof BombProp){
-                    prop.getActive();
-                }
-                else if (prop instanceof FireProp){
-                    heroAircraft.setShootStrategy(new ScatterShootStrategy());
-                    heroAircraft.increaseShootNum(prop.getActive());
-                }
-                else if (prop instanceof FirePlusProp) {
-                    heroAircraft.setShootStrategy(new RingShootStrategy());
-                }
+                prop.effect(heroAircraft, turnOnMusic);
                 prop.vanish();
             }
         }
@@ -428,6 +451,8 @@ public class Game extends JPanel {
                 if (enemyAircraft.crash(bullet)) {
                     // 敌机撞击到英雄机子弹
                     // 敌机损失一定生命值
+                    if(turnOnMusic)
+                        MusicPlayer.getInstance().playMusicOnce("src/videos/bullet_hit.wav");
                     enemyAircraft.decreaseHp(bullet.getPower());
                     bullet.vanish();
                     if (enemyAircraft.notValid()) {
@@ -439,6 +464,10 @@ public class Game extends JPanel {
                             score += 50;
                             addProp(enemyAircraft);
                         } else if (enemyAircraft instanceof BossEnemy) {
+                            if(turnOnMusic){
+                                MusicPlayer.getInstance().stopMusic(bossMusicThread);
+                            }
+                            bossMusicThread = null;
                             score += 100;
                             addProp(enemyAircraft);
                             addProp(enemyAircraft);

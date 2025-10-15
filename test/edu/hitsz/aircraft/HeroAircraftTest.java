@@ -47,10 +47,10 @@ class HeroAircraftTest {
     void testIncreaseHP() {
         HeroAircraft hero = HeroAircraft.getHeroInstance();
         int oldHp = hero.getHp();
-        hero.increaseHP(50);
+        hero.increaseHp(50);
         assertTrue(hero.getHp() >= oldHp);
         // 测试加血不会超过maxHp
-        hero.increaseHP(10000);
+        hero.increaseHp(10000);
         assertEquals(hero.maxHp, hero.getHp());
     }
 }
