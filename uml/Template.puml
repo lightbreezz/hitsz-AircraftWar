@@ -1,0 +1,84 @@
+@startuml
+'https://plantuml.com/class-diagram
+abstract class Game{
+    - backGroundTop : int
+    - executorService : ScheduledExecutorService
+    - timeInterval : int
+    - heroAircraft : HeroAircraft
+    # enemyAircrafts : List<AbstractAircraft>
+    - heroBullets : List<BaseBullet>
+    - enemyBullets : List<BaseBullet>
+    - props : List<BaseProp>
+    # mobEnemyFactory : EnemyFactory
+    # eliteEnemyFactory : EnemyFactory
+    # elitePlusEnemyFactory : EnemyFactory
+    # bossEnemyFactory :EnemyFactory
+    - bombFactory : PropFactory
+    - hpFactory : PropFactory
+    - fireFactory : PropFactory
+    - firePlusFactory : PropFactory
+    # score : int
+    # time : int
+
+    # difficultyLevel : int
+    # recordDao : RecordDao
+    # enemyMaxNumber : int
+    # cycleDuration : int
+    # cycleTime : int
+    # initHP: int
+    # eliteEnemyProbability : double
+    # elitePlusEnemyProbability : double
+    # firePropProbability : double
+    # bombPropProbability : double
+    # hpPropProbability : double
+    # firePlusPropProbability : double
+    # bossAppearScore : int
+
+'    - hasBoss : boolean
+'    - bossAppearcnt : int
+'    - turnOnMusic : boolean
+'    - bgmMusicThread : MusicThread
+'    - bossMusicThread : MusicThread
+'    - gameOverFlag : boolean
+
+    + Game()
+    + action(): void
+    - timeCountAndNewCycleJudge():boolean
+    - heroTimeCountAndNewCycleJudge():boolean
+    - shootAction():void
+    - bulletsMoveAction():void
+    - aircraftsMoveAction():void
+    - propsMoveAction():void
+    + {abstract} generateNewEnemyAction():void
+    + {abstract} generateBossAction():void
+    - addProp(AbstractAircraft enemyAircraft):void
+    - validProp():void
+    - crashCheckAction():void
+    - postProcessAction():void
+    + {abstract} increaseDifficulty():void
+    - handleGameOver():void
+'    - addScore(int num):void
+'    + paint(Graphics g):void
+'    - paintImageWithPositionRevised(Graphics g, List<? extends AbstractFlyingObject> objects):void
+'    - paintScoreAndLife(Graphics g):void
+}
+class EasyGame{
+    + EasyGame()
+    + increaseDifficulty():void
+}
+class MediumGame{
+    - increasehp:double
+    - increaseSpeedY:double
+    + MediumGame()
+    + increaseDifficulty():void
+}
+class HardGame{
+    - increasehp:double
+    - increaseSpeedY:double
+    + HardGame()
+    + increaseDifficulty():void
+}
+Game <|-- EasyGame
+Game <|-- MediumGame
+Game <|-- HardGame
+@enduml

@@ -37,9 +37,5 @@ public class Main {
         Menu menu = new Menu();
         mainPanel.add(menu.getMainPanel());
         frame.setVisible(true);
-//        Game game = new Game();
-//        frame.add(game);
-//        frame.setVisible(true);
-//        game.action();
     }
 }

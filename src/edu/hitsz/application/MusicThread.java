@@ -79,7 +79,7 @@ public class MusicThread extends Thread {
         dataLine.start();
         // 必须在里面设置是否播放
         // 前面是初始化
-        // 有些声音只出现一段时间（？）
+        // 有些声音只出现一段时间
         try {
             int numBytesRead = 0;
             while (enableMusic) {

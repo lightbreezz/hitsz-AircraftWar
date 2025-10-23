@@ -13,7 +13,7 @@
 ## 实验二
 ### 完成部分
 - 使用工厂模式重新完成敌机、道具的创建以及使用
-  - [敌机工厂UML图](uml/lab2_EnemyFactory.puml)
-  - [道具工厂UML图](uml/lab2_PropFactory.puml)
+  - [敌机工厂UML图](uml/EnemyFactory.puml)
+  - [道具工厂UML图](uml/PropFactory.puml)
 - 使用单例模式重写英雄机
-  - [单例模式UML图](uml/lab2_Singleton.puml)
+  - [单例模式UML图](uml/Singleton.puml)

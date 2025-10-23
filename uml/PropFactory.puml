@@ -10,6 +10,9 @@ class BombFactory{
 class FireFactory{
     +createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
 }
+class FirePlusFactory{
+    +createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
+}
 class HpFactory{
     +createProp(int locationX, int locationY, int speedX, int speedY):BaseProp;
 }
@@ -17,37 +20,45 @@ class HpFactory{
 abstract class BaseProp{
     + BaseProp(int locationX, int locationY, int speedX, int speedY)
     + forward():void
-    + {abstract} getActive():int
+    + {abstract} effect(AbstractAircraft aircraft):void
 }
 
 class BombProp{
+    - observerList:List<Observer>
+
     + BombProp(int locationX, int locationY, int speedX, int speedY)
-'    + active(HeroAircraft heroAircraft):void
-    + getActive():int
+    + addObserver(Observer observer):void
+    + notifyAllObj():void
+    + effect(AbstractAircraft aircraft):void
 }
 class FireProp{
     + FireProp(int locationX, int locationY, int speedX, int speedY)
-'    + active(HeroAircraft heroAircraft):void
-    + getActive():int
+    + effect(AbstractAircraft aircraft):void
+}
+class FirePlusProp{
+    + FireProp(int locationX, int locationY, int speedX, int speedY)
+    + effect(AbstractAircraft aircraft):void
 }
 class HpProp{
     - hpIncrease:int
     + HpProp(int locationX, int locationY, int speedX, int speedY)
-'    + active(HeroAircraft heroAircraft):void
-    + getActive():int
+    + effect(AbstractAircraft aircraft):void
 }
 PropFactory ..> BaseProp
 
 PropFactory <|.. BombFactory
 PropFactory <|.. FireFactory
+PropFactory <|.. FirePlusFactory
 PropFactory <|.. HpFactory
 
 BombFactory..> BombProp:<<create>>
 FireFactory..> FireProp:<<create>>
+FireFactory..> FirePlusProp:<<create>>
 HpFactory..> HpProp:<<create>>
 
 BaseProp <|-- BombProp
 BaseProp <|-- FireProp
+BaseProp <|-- FirePlusProp
 BaseProp <|-- HpProp
 
 Game ..> PropFactory

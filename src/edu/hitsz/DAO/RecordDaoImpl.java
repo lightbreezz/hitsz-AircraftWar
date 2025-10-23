@@ -1,9 +1,7 @@
 package edu.hitsz.DAO;
 
 import java.io.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public class RecordDaoImpl implements RecordDao {
     private File file;
@@ -66,7 +64,7 @@ public class RecordDaoImpl implements RecordDao {
         save(records);
     }
 
-    public void delete(String name) throws IOException {
+    public void delete(Record record) throws IOException {
         List<Record> records;
         try {
             records = getAll();
@@ -76,7 +74,16 @@ public class RecordDaoImpl implements RecordDao {
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
-        records.removeIf(r -> r.getName().equals(name));
+        // 只删除与传入 record 在 name, score, time 三项都相等的第一个记录
+        for (Iterator<Record> it = records.iterator(); it.hasNext(); ) {
+            Record r = it.next();
+            if (Objects.equals(r.getName(), record.getName())
+                    && r.getScore() == record.getScore()
+                    && Objects.equals(r.getTime(), record.getTime())) {
+                it.remove();
+                break;
+            }
+        }
         if(records.size() > 1){
             // lamda表达式
             // 按照降序排列

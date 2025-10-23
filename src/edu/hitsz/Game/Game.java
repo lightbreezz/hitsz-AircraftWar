@@ -1,8 +1,6 @@
 package edu.hitsz.Game;
 
-import edu.hitsz.DAO.Record;
 import edu.hitsz.DAO.RecordDao;
-import edu.hitsz.DAO.RecordDaoImpl;
 import edu.hitsz.Swing.RankList;
 import edu.hitsz.aircraft.*;
 import edu.hitsz.application.*;
@@ -11,15 +9,12 @@ import edu.hitsz.basic.AbstractFlyingObject;
 import edu.hitsz.factory.enemy_factory.*;
 import edu.hitsz.factory.prop_factory.*;
 import edu.hitsz.prop.*;
-import edu.hitsz.strategy.RingShootStrategy;
-import edu.hitsz.strategy.ScatterShootStrategy;
+import edu.hitsz.prop.Observer;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.*;
@@ -29,12 +24,9 @@ import java.util.concurrent.*;
  *
  * @author hitsz
  */
-public class Game extends JPanel {
+public abstract class Game extends JPanel {
 
     private int backGroundTop = 0;
-
-    protected RecordDao recordDao;
-    protected int difficultyLevel = 1;
 
     /**
      * Scheduled 线程池，用于任务调度
@@ -47,86 +39,102 @@ public class Game extends JPanel {
     private int timeInterval = 40;
 
     private final HeroAircraft heroAircraft;
-    private final List<AbstractAircraft> enemyAircrafts;
+    protected final List<AbstractAircraft> enemyAircrafts;
     private final List<BaseBullet> heroBullets;
     private final List<BaseBullet> enemyBullets;
     private final List<BaseProp> props;
 
     // 工厂
-    private EnemyFactory mobEnemyFactory;
-    private EnemyFactory eliteEnemyFactory;
-    private EnemyFactory elitePlusEnemyFactory;
-    private BossEnemyFactory bossEnemyFactory;
+    protected EnemyFactory mobEnemyFactory;
+    protected EnemyFactory eliteEnemyFactory;
+    protected EnemyFactory elitePlusEnemyFactory;
+    protected BossEnemyFactory bossEnemyFactory;
     private PropFactory bombFactory;
     private PropFactory hpFactory;
     private PropFactory fireFactory;
     private PropFactory firePlusFactory;
 
-
-    /**
-     * 屏幕中出现的敌机最大数量
-     */
-    private int enemyMaxNumber = 5;
-
     /**
      * 当前得分
      */
-    private int score = 0;
+    protected static int score = 0;
     /**
      * 当前时刻
      */
-    private int time = 0;
+    protected int time = 0;
 
+
+    // 等级以及数据库
+    // 子类可以使用
+    protected int difficultyLevel = 1;
+    protected RecordDao recordDao;
+    /**
+     * 屏幕中出现的敌机最大数量
+     */
+    protected int enemyMaxNumber = 5;
     /**
      * 周期（ms)
      * 指示子弹的发射、敌机的产生频率
      */
-    private int cycleDuration = 600;
-    private int cycleTime = 0;
-
+    protected int cycleDuration = 600;
+    protected int cycleTime = 0;
+    // 初始HP
+    protected int initHP = 2000;
     /**
      * 精英敌机、道具出现概率
      */
     // 每隔一定周期随机产生一架普通敌机或精英敌机；
-     private double eliteEnemyProbability = 0.2;
+    protected double eliteEnemyProbability = 0.2;
+    protected double elitePlusEnemyProbability = 0.1;
     // 精英敌机坠毁后随机产生某种向下飞行的道具（或不产生）
-    private double elitePlusEnemyProbability = 0.1;
-    private double firePropProbability = 0.2;
-    private double bombPropProbability = 0.2;
-    private double hpPropProbability = 0.2;
-    private double firePlusPropProbability = 0.2;
-    private double npPropProbability = 0.2;
+    protected double firePropProbability = 0.2;
+    protected double bombPropProbability = 0.2;
+    protected double hpPropProbability = 0.2;
+    protected double firePlusPropProbability = 0.2;
     // boss机出现的分数阈值
-    private  int bossAppearScore = 400;
+    // -1 表述不出现boss
+    protected int bossAppearScore = 700;
+
+    // 敌机属性
+    protected int mobHp = 30;
+    protected int mobSpeedY = 10;
+    protected int mobSpeedX = 0;
+    protected int mobPower = 10;
+
+    protected int eliteHp = 50;
+    protected int eliteSpeedY = 5;
+    protected int eliteSpeedX = 0;
+    protected int elitePower = 20;
+
+    protected int elitePlusHp = 80;
+    protected int elitePlusSpeedY = 10;
+    protected int elitePlusSpeedX = 5;
+    protected int elitePlusPower = 30;
+
+    protected int bossHp = 300;
+    protected int bossShootNum = 10;
+    protected int bossPower = 40;
+
+    protected int timethorld = 2000; // 提升一次难度时间阈值
+    // 辅助控制变量
     // 这里原本想设置单例模式，但是前后两个boss机不一样，而且后面可以随着分数变化boss属性，因此使用工厂模式
-    private  boolean hasBoss = false;
+    protected   boolean hasBoss = false;
     // 为了让boss多次出现，直接设置一个boss出现次数，与分数有关系
-    private int bossAppearcnt = 0;
-    private boolean turnOnMusic = false;
-
-    MusicThread bgmMusicThread = null;
-    MusicThread bossMusicThread = null;
-
+    protected int bossAppearcnt = 0;
+    protected MusicThread bgmMusicThread = null;
+    protected MusicThread bossMusicThread = null;
     /**
      * 游戏结束标志
      */
     private boolean gameOverFlag = false;
 
     public Game() {
-        turnOnMusic = MusicPlayer.getInstance().getMusicOption();
-        if (turnOnMusic) {
-            bgmMusicThread = MusicPlayer.getInstance().init("src/videos/bgm.wav");
-            MusicPlayer.getInstance().playMusic(bgmMusicThread);
-        }
-//        heroAircraft = new HeroAircraft(
-//                Main.WINDOW_WIDTH / 2,
-//                Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight() ,
-//                0, 0, 100);
+        bgmMusicThread = MusicPlayer.getInstance().playMusic("src/videos/bgm.wav", true);
         // 初始化英雄机参数（仅一次）
         HeroAircraft.initInstance(
                 Main.WINDOW_WIDTH / 2,
                 Main.WINDOW_HEIGHT - ImageManager.HERO_IMAGE.getHeight(),
-                0, 0, 5000);
+                0, 0, initHP);
 
         // 获取单例实例
         heroAircraft = HeroAircraft.getHeroInstance();
@@ -146,13 +154,6 @@ public class Game extends JPanel {
         hpFactory = new HpFactory();
         fireFactory = new FireFactory();
         firePlusFactory = new FirePlusFactory();
-
-//        try {
-//            recordDao = new RecordDaoImpl(difficultyLevel);
-//        } catch (IOException e){
-//            throw new RuntimeException("Failed to initialize record DAO", e);
-//        }
-
 
         /**
          * Scheduled 线程池，用于定时任务调度
@@ -182,72 +183,12 @@ public class Game extends JPanel {
             if (timeCountAndNewCycleJudge()) {
                 System.out.println(time);
                 // 新敌机产生
-
-                if (enemyAircrafts.size() < enemyMaxNumber) {
-                    double rand = Math.random();
-//                    if (rand > eliteEnemyProbability) {
-//                        enemyAircrafts.add(new MobEnemy(
-//                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
-//                                (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
-//                                0,
-//                                10,
-//                                30
-//                        ));
-//                    } else {
-//                        enemyAircrafts.add(new EliteEnemy(
-//                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
-//                                (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
-//                                5,
-//                                10,
-//                                60
-//                        ));
-//                    }
-                    if (rand > eliteEnemyProbability + elitePlusEnemyProbability) {
-                        enemyAircrafts.add(mobEnemyFactory.createEnemy(
-                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
-                                (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
-                                0,
-                                10,
-                                30
-                        ));
-                    } else if (rand > elitePlusEnemyProbability){
-//                        System.out.println("elite");
-                        enemyAircrafts.add(eliteEnemyFactory.createEnemy(
-                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
-                                (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
-                                0,
-                                5,
-                                40
-                        ));
-                    } else {
-//                        System.out.println("eliteplus");
-                        enemyAircrafts.add(elitePlusEnemyFactory.createEnemy(
-                                (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_PLUS_ENEMY_IMAGE.getWidth())),
-                                (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
-                                5,
-                                10,
-                                50
-                        ));
-                    }
-                }
+                generateNewEnemyAction();
                 // 飞机射出子弹
                 shootAction();
             }
-            // 判断boss是否出现，由分数控制，所以放在外面
-            if (score >= bossAppearScore && score >= bossAppearcnt * bossAppearScore && hasBoss == false) {
-                bossAppearcnt += 1;
-                hasBoss = true;
-                if (turnOnMusic) {
-                    bossMusicThread = MusicPlayer.getInstance().playMusicOnce("src/videos/bgm_boss.wav");
-                }
-                enemyAircrafts.add(bossEnemyFactory.createEnemy(
-                        (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.BOSS_ENEMY_IAMGE.getWidth())),
-                        (int) (Math.random() * (Main.WINDOW_HEIGHT) * 0.05),
-                        5,
-                        0,
-                        200
-                ));
-            }
+            // 判断是否产生boss
+            generateBossAction();
 
             // 子弹移动
             bulletsMoveAction();
@@ -267,43 +208,14 @@ public class Game extends JPanel {
             //每个时刻重绘界面
             repaint();
 
-            // 游戏结束检查英雄机是否存活
-            if (heroAircraft.getHp() <= 0) {
-                // 游戏结束
-                executorService.shutdown();
-                gameOverFlag = true;
-                if(turnOnMusic) {
-                    if (bgmMusicThread != null) {
-                        MusicPlayer.getInstance().stopMusic(bgmMusicThread);
-                    }
-                    if (bossMusicThread != null) {
-                        MusicPlayer.getInstance().stopMusic(bossMusicThread);
-                    }
-                    MusicPlayer.getInstance().playMusicOnce("src/videos/game_over.wav");
-                }
-                System.out.println("Game Over!");
-//                RankList rankList = new RankList(difficultyLevel);
-//                Main.mainPanel.add(rankList.getMainPanel());
-//                Main.cardLayout.last(Main.mainPanel);
-//                // show + add + show
-//                rankList.showRank();
-//                rankList.getInput(this.score);
-//                rankList.showRank();
-                SwingUtilities.invokeLater(() -> {
-                    RankList rankList = new RankList(difficultyLevel);
-                    String cardName = "rank";
-                    // 使用命名卡片添加并显示（避免使用 cardLayout.last）
-                    Main.mainPanel.add(rankList.getMainPanel(), cardName);
-                    Main.cardLayout.show(Main.mainPanel, cardName);
-                    // 确保布局刷新
-                    Main.mainPanel.revalidate();
-                    Main.mainPanel.repaint();
+            // 增加难度
+            if(time % timethorld == 0 && time / timethorld != 0){
+                increaseDifficulty();
+            }
 
-                    // 安全地在 EDT 中调用 RankList 的方法（包含 JOptionPane）
-                    rankList.showRank();
-                    rankList.getInput(this.score);
-                    rankList.showRank();
-                });
+            // 处理游戏结束
+            if (heroAircraft.getHp() <= 0) {
+                handleGameOver();
             }
 
         };
@@ -364,6 +276,69 @@ public class Game extends JPanel {
         }
     }
 
+//    private void generateNewEnemyAction() {
+//        if (enemyAircrafts.size() < enemyMaxNumber) {
+//            double rand = Math.random();
+//            if (rand > eliteEnemyProbability + elitePlusEnemyProbability) {
+//                enemyAircrafts.add(mobEnemyFactory.createEnemy(
+//                        (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.MOB_ENEMY_IMAGE.getWidth())),
+//                        (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
+//                        mobSpeedX,
+//                        mobSpeedY,
+//                        mobHp,
+//                        0,
+//                        0,
+//                        0
+//                ));
+//            } else if (rand > elitePlusEnemyProbability) {
+//                enemyAircrafts.add(eliteEnemyFactory.createEnemy(
+//                        (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_ENEMY_IMAGE.getWidth())),
+//                        (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
+//                        eliteSpeedX,
+//                        eliteSpeedY,
+//                        eliteHp,
+//                        1,
+//                        1,
+//                        elitePower
+//                ));
+//            } else {
+//                enemyAircrafts.add(elitePlusEnemyFactory.createEnemy(
+//                        (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.ELITE_PLUS_ENEMY_IMAGE.getWidth())),
+//                        (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
+//                        elitePlusSpeedX,
+//                        elitePlusSpeedY,
+//                        elitePlusHp,
+//                        1,
+//                        3,
+//                        elitePlusPower
+//                ));
+//            }
+//        }
+//    }
+//
+//    private void generateBossAction() {
+//        // 若不希望出现 boss，可将 bossAppearScore 设为 -1
+//        if (bossAppearScore <= 0) {
+//            return;
+//        }
+//        if (score >= bossAppearScore && score >= bossAppearcnt * bossAppearScore && !hasBoss) {
+//            bossAppearcnt += 1;
+//            hasBoss = true;
+//            bossMusicThread = MusicPlayer.getInstance().playMusicOnce("src/videos/bgm_boss.wav");
+//            enemyAircrafts.add(bossEnemyFactory.createEnemy(
+//                    (int) (Math.random() * (Main.WINDOW_WIDTH - ImageManager.BOSS_ENEMY_IAMGE.getWidth())),
+//                    (int) (Math.random() * Main.WINDOW_HEIGHT * 0.05),
+//                    10,
+//                    0,
+//                    bossHp,
+//                    3,
+//                    bossShootNum,
+//                    bossPower
+//            ));
+//        }
+//    }
+    public abstract void  generateNewEnemyAction();
+    public abstract void  generateBossAction();
     private void addProp(AbstractAircraft enemyAircraft) {
         double rand = Math.random();
         if (rand < bombPropProbability) {
@@ -406,8 +381,21 @@ public class Game extends JPanel {
             if (heroAircraft.notValid()){
                 break;
             }
-            if (heroAircraft.crash(prop)){
-                prop.effect(heroAircraft, turnOnMusic);
+            if(prop.crash(heroAircraft) || heroAircraft.crash(prop)){
+                if(prop instanceof BombProp){
+                    for(AbstractAircraft enemyAircraft : enemyAircrafts){
+                        if(enemyAircraft instanceof BossAbstractEnemy){
+                            continue;
+                        }else{
+                            // 强转
+                            ((BombProp) prop).addObserver((Observer)enemyAircraft);
+                        }
+                    }
+                    for(BaseBullet bullet : enemyBullets){
+                        ((BombProp) prop).addObserver((Observer)bullet);
+                    }
+                }
+                prop.effect(heroAircraft);
                 prop.vanish();
             }
         }
@@ -451,30 +439,27 @@ public class Game extends JPanel {
                 if (enemyAircraft.crash(bullet)) {
                     // 敌机撞击到英雄机子弹
                     // 敌机损失一定生命值
-                    if(turnOnMusic)
-                        MusicPlayer.getInstance().playMusicOnce("src/videos/bullet_hit.wav");
+                    MusicPlayer.getInstance().playMusicOnce("src/videos/bullet_hit.wav");
                     enemyAircraft.decreaseHp(bullet.getPower());
                     bullet.vanish();
                     if (enemyAircraft.notValid()) {
                         //获得分数，产生道具补给
-                        if (enemyAircraft instanceof EliteEnemy) {
-                            score += 30;
+                        if (enemyAircraft instanceof EliteAbstractEnemy) {
+                            addScore(30);
                             addProp(enemyAircraft);
-                        } else if (enemyAircraft instanceof ElitePlusEnemy) {
-                            score += 50;
+                        } else if (enemyAircraft instanceof ElitePlusAbstractEnemy) {
+                            addScore(50);
                             addProp(enemyAircraft);
-                        } else if (enemyAircraft instanceof BossEnemy) {
-                            if(turnOnMusic){
-                                MusicPlayer.getInstance().stopMusic(bossMusicThread);
-                            }
+                        } else if (enemyAircraft instanceof BossAbstractEnemy) {
+                            MusicPlayer.getInstance().stopMusic(bossMusicThread);
                             bossMusicThread = null;
-                            score += 100;
+                            addScore(100);
                             addProp(enemyAircraft);
                             addProp(enemyAircraft);
                             addProp(enemyAircraft);
                             hasBoss = false;
-                        } else if (enemyAircraft instanceof MobEnemy) {
-                            score += 10;
+                        } else if (enemyAircraft instanceof MobAbstractEnemy) {
+                            addScore(10);
                         }
                     }
                 }
@@ -503,6 +488,44 @@ public class Game extends JPanel {
         props.removeIf(AbstractFlyingObject::notValid);
     }
 
+    public abstract void increaseDifficulty();
+
+    private void handleGameOver() {
+        // 停止调度器并标记游戏结束
+        executorService.shutdown();
+        gameOverFlag = true;
+
+        // 音乐处理
+        if (bgmMusicThread != null) {
+            MusicPlayer.getInstance().stopMusic(bgmMusicThread);
+        }
+        if (bossMusicThread != null) {
+            MusicPlayer.getInstance().stopMusic(bossMusicThread);
+        }
+        MusicPlayer.getInstance().playMusicOnce("src/videos/game_over.wav");
+
+        System.out.println("Game Over!");
+
+        // 在 EDT 中切换到排行榜并处理得分输入
+        SwingUtilities.invokeLater(() -> {
+            RankList rankList = new RankList(difficultyLevel);
+            String cardName = "rank";
+            Main.mainPanel.add(rankList.getMainPanel(), cardName);
+            Main.cardLayout.show(Main.mainPanel, cardName);
+            Main.mainPanel.revalidate();
+            Main.mainPanel.repaint();
+
+            rankList.showRank();
+            rankList.getInput(this.score);
+            rankList.showRank();
+        });
+    }
+
+
+    // 辅助函数
+    public static void addScore(int num){
+        score += num;
+    }
 
     //***********************
     //      Paint 各部分

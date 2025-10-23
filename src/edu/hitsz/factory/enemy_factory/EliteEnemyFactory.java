@@ -1,11 +1,11 @@
 package edu.hitsz.factory.enemy_factory;
 
-import edu.hitsz.aircraft.EliteEnemy;
-import edu.hitsz.aircraft.Enemy;
+import edu.hitsz.aircraft.EliteAbstractEnemy;
+import edu.hitsz.aircraft.AbstractEnemy;
 
 public class EliteEnemyFactory implements EnemyFactory {
     @Override
-    public Enemy createEnemy(int locationX, int locationY, int speedX, int speedY, int hp){
-        return new EliteEnemy(locationX, locationY, speedX, speedY, hp);
+    public AbstractEnemy createEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power) {
+        return new EliteAbstractEnemy(locationX, locationY, speedX, speedY, hp, propNum, shootNum, power);
     }
 }

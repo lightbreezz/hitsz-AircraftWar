@@ -21,26 +21,25 @@ public class HeroAircraft extends AbstractAircraft {
     private static int initLocationY = 500;
     private static int initSpeedX = 0;
     private static int initSpeedY = 0;
-    private static int initHp = 500;
+    private static int initHp = 1000;
 
     /**攻击方式 */
 
     /**
      * 子弹一次发射数量
      */
-    private int shootNum = 1;
+    protected int scatterShootNum = 3;
+    protected int ringShootNum = 12;
 
     /**
      * 子弹伤害
      */
-    private int power = 30;
+    protected int power = 60;
 
     /**
      * 子弹射击方向 (向上发射：1，向下发射：-1)
      */
     private int direction = -1;
-
-    private int maxShootNum = 1;
 
 //    必须在 getHeroInstance() 之前调用，否则使用默认值
     public static void initInstance(int locationX, int locationY, int speedX, int speedY, int hp) {
@@ -89,12 +88,10 @@ public class HeroAircraft extends AbstractAircraft {
         int speedX = getSpeedX();
         int speedY = getSpeedY();
         if (shootStrategy instanceof StraightShootStrategy){
-            return shootStrategy.doShoot(x, y, speedX, speedY, direction, shootNum, power);
+            return shootStrategy.doShoot(x, y, speedX, speedY, direction, 1, power);
         } else if (shootStrategy instanceof ScatterShootStrategy){
-            int scatterShootNum = 3;
             return shootStrategy.doShoot(x, y, speedX, speedY, direction, scatterShootNum, power);
         } else {
-            int ringShootNum = 12;
             return shootStrategy.doShoot(x, y, speedX, speedY, direction, ringShootNum, power);
         }
     }
@@ -107,15 +104,6 @@ public class HeroAircraft extends AbstractAircraft {
         hp += increasehp;
         if(hp > maxHp){
             hp = maxHp;
-        }
-    }
-    /**
-     * 增加弹药，不超过6枚
-     */
-    public void increaseShootNum(int increasenum){
-        shootNum += increasenum;
-        if(shootNum > maxShootNum){
-            shootNum = maxShootNum;
         }
     }
 

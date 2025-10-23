@@ -37,6 +37,6 @@ public abstract class BaseProp extends AbstractFlyingObject {
         }
     }
 
-    public abstract void effect(AbstractAircraft aircraft, boolean turnOnMusic);
+    public abstract void effect(AbstractAircraft aircraft);
 
 }

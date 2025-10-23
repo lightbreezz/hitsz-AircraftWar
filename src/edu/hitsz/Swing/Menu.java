@@ -23,7 +23,7 @@ public class Menu {
     private JPanel mediumPanel;
     private JPanel hardPanel;
     private JPanel musicPanel;
-    private JComboBox musicComboBox;
+    private JComboBox<String> musicComboBox;
     private JLabel musicLabel;
 
     public Menu() {
@@ -69,11 +69,11 @@ public class Menu {
                 switch (item) {
                     case "开":
                         //开启音乐
-                        MusicPlayer.getInstance().setMusicOption(true);
+                        MusicPlayer.getInstance().setPlayerOption(true);
                         break;
                     case "关":
                         //关闭音乐
-                        MusicPlayer.getInstance().setMusicOption(false);
+                        MusicPlayer.getInstance().setPlayerOption(false);
                         break;
                 }
             }

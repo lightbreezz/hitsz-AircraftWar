@@ -30,7 +30,6 @@ public class RankList {
     DefaultTableModel tableModel;  // 导入表格
 
     public RankList(int level) {
-//        levelLabel = new JLabel();
         System.out.println("当前难度："+level);
         switch (level) {
             case 1:
@@ -63,11 +62,10 @@ public class RankList {
                 // 跳出选择框
                 int result = JOptionPane.showConfirmDialog(deleteButton,
                         "是否确定删除选中的玩家？");
-                // 确认完毕
                 if (result == JOptionPane.YES_OPTION) {
                     try {
                         // 传入的是玩家名，为唯一标识符
-                        recordDao.delete((String) rankTable.getValueAt(row, 1));
+                        recordDao.delete(records.get(row));
                         tableModel.removeRow(row);
                         updateTable();
                     } catch (Exception ex) {
@@ -112,7 +110,11 @@ public class RankList {
     public void getInput (int score) {
         String name = null;
         name = JOptionPane.showInputDialog("游戏结束，你的分数为"+score+",\n"+"请输入名字记录得分：");
-        if (name == null || name.length() == 0) {
+        if (name == null) {
+            JOptionPane.showMessageDialog(null, "你点击了取消");
+            return;
+        }
+        if (name.length() == 0) {
             JOptionPane.showMessageDialog(null, "名字不能为空，已自动设置为Username");
             name = "Username";
         } else if (name.length() > 10) {

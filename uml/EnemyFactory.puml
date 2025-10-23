@@ -1,0 +1,70 @@
+@startuml
+'https://plantuml.com/class-diagram
+'敌机工厂：操作为生产产品
+interface EnemyFactory{
+    + {abstract}createEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power):AbstractEnemy;
+}
+
+class MobEnemyFactory{
+    + createEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power):AbstractEnemy;
+}
+
+class EliteEnemyFactory{
+    + createEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power):AbstractEnemy;
+}
+
+class ElitePlusEnemyFactory{
+    + createEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power):AbstractEnemy;
+}
+
+
+class BossEnemyFactory{
+    + createEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power):AbstractEnemy;
+}
+
+abstract class AbstractEnemy{
+    # direction:int
+    # propNum:int
+    # shootNum:int
+    # power:int
+
+    + AbstractEnemyAircraft(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power)
+    + forward():void
+    + shoot():List<BaseBullet>
+}
+
+
+class MobEnemy {
+    + MobEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power)
+    + update():void
+}
+AbstractEnemy <|-- MobEnemy
+
+class EliteEnemy {
+    + EliteEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power)
+    + update():void
+}
+AbstractEnemy <|-- EliteEnemy
+
+class ElitePlusEnemy{
+    + ElitePlusEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power)
+    + update():void
+}
+AbstractEnemy <|-- ElitePlusEnemy
+
+class BossEnemy{
+    + BossEnemy(int locationX, int locationY, int speedX, int speedY, int hp, int propNum, int shootNum, int power)
+}
+AbstractEnemy <|-- BossEnemy
+
+EnemyFactory <|.. MobEnemyFactory
+EnemyFactory <|.. EliteEnemyFactory
+EnemyFactory <|.. ElitePlusEnemyFactory
+EnemyFactory <|.. BossEnemyFactory
+
+MobEnemyFactory ..> MobEnemy:<<create>>
+EliteEnemyFactory ..> EliteEnemy:<<create>>
+ElitePlusEnemyFactory ..> ElitePlusEnemy:<<create>>
+BossEnemyFactory ..> BossEnemy:<<create>>
+
+@enduml

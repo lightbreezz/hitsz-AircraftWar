@@ -10,9 +10,8 @@ public class HpProp extends BaseProp{
         super(locationX, locationY, speedX, speedY);
     }
 
-    public void effect(AbstractAircraft aircraft, boolean turnOn) {
-        if(turnOn)
-            MusicPlayer.getInstance().playMusicOnce("src/videos/get_supply.wav");
+    public void effect(AbstractAircraft aircraft) {
+        MusicPlayer.getInstance().playMusicOnce("src/videos/get_supply.wav");
         aircraft.increaseHp(hpIncrease);
         return ;
     }

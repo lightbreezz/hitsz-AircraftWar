@@ -39,6 +39,9 @@ public abstract class AbstractAircraft extends AbstractFlyingObject {
     public int getHp() {
         return hp;
     }
+    public int getMaxHp() {
+        return maxHp;
+    }
 
 
     /**
@@ -57,10 +60,7 @@ public abstract class AbstractAircraft extends AbstractFlyingObject {
 
     public abstract List<BaseBullet> shoot();
 
-
-    public void increaseHp(int hpIncrease){
-
-    };
+    public abstract void increaseHp(int hpIncrease);
 }
 
 

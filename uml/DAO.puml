@@ -1,13 +1,12 @@
-@startuml
+DAO
 'https://plantuml.com/class-diagram
 
 interface RecordDao
 {
     + {abstract} getAll(): List<Record>
-'    + {abstract} getById(id: int): Record
-    + {abstract} getByName(name: String): Record
-    + {abstract} save(record: Record): void
-    + {abstract} delete(name: String): void
+    + {abstract} add(Record record): void
+    + {abstract} save(List<Record> records): void
+    + {abstract} delete(String name): void
     + {abstract} printAll(): void
 }
 
@@ -15,19 +14,17 @@ class RecordDaoImpl {
 ' 使用序列化保存到文件
     - file: File
     - path: String
+    - level: int
     + getAll(): List<Record>
-'    + getById(id: int): Record
-'    + getByName(name: String): Record
-    + add(record: Record): void
-    + save(record: List<Record>):void
-    + delete(name: String): void
+    + save(List<Record> records):void
+    + add(Record record): void
+    + delete(String name): void
     + printAll(): void
     + setPath(path: String):void
     + getPath(): String
 }
 
 class Record {
-'    - id: int
     - name: String
     - score: int
     - time: String
