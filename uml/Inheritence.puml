@@ -124,12 +124,12 @@ abstract class BaseProp
 	+ {abstract} effect():void
 }
 
-class BloodProp
+class HpProp
 {
-    + BloodProp(int locationX, int locationY, int speedX, int speedY)
+    + HpProp(int locationX, int locationY, int speedX, int speedY)
 	+ effect():void
 }
-BaseProp <|-- BloodProp
+BaseProp <|-- HpProp
 
 class BombProp
 {
@@ -142,19 +142,19 @@ class BombProp
 }
 BaseProp <|-- BombProp
 
-class BulletProp
+class FireProp
 {
-    + BulletProp(int locationX, int locationY, int speedX, int speedY)
+    + FireProp(int locationX, int locationY, int speedX, int speedY)
 	+ effect():void
 }
-BaseProp <|-- BulletProp
+BaseProp <|-- FireProp
 
-class BulletPlusProp
+class FirePlusProp
 {
-    + BulletPlusProp(int locationX, int locationY, int speedX, int speedY)
+    + FirePlusProp(int locationX, int locationY, int speedX, int speedY)
     + effect():void
 }
-BaseProp <|-- BulletPlusProp
+BaseProp <|-- FirePlusProp
 
 AbstractFlyingObject <|-- AbstractAircraft
 AbstractFlyingObject <|-- BaseBullet

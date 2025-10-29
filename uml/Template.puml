@@ -5,21 +5,20 @@ abstract class Game{
     - executorService : ScheduledExecutorService
     - timeInterval : int
     - heroAircraft : HeroAircraft
-    # enemyAircrafts : List<AbstractAircraft>
     - heroBullets : List<BaseBullet>
     - enemyBullets : List<BaseBullet>
     - props : List<BaseProp>
-    # mobEnemyFactory : EnemyFactory
-    # eliteEnemyFactory : EnemyFactory
-    # elitePlusEnemyFactory : EnemyFactory
-    # bossEnemyFactory :EnemyFactory
     - bombFactory : PropFactory
     - hpFactory : PropFactory
     - fireFactory : PropFactory
     - firePlusFactory : PropFactory
+    # enemyAircrafts : List<AbstractAircraft>
+    # mobEnemyFactory : EnemyFactory
+    # eliteEnemyFactory : EnemyFactory
+    # elitePlusEnemyFactory : EnemyFactory
+    # bossEnemyFactory :EnemyFactory
     # score : int
     # time : int
-
     # difficultyLevel : int
     # recordDao : RecordDao
     # enemyMaxNumber : int
@@ -49,14 +48,14 @@ abstract class Game{
     - bulletsMoveAction():void
     - aircraftsMoveAction():void
     - propsMoveAction():void
-    + {abstract} generateNewEnemyAction():void
-    + {abstract} generateBossAction():void
     - addProp(AbstractAircraft enemyAircraft):void
     - validProp():void
     - crashCheckAction():void
     - postProcessAction():void
-    + {abstract} increaseDifficulty():void
     - handleGameOver():void
+    + {abstract} generateNewEnemyAction():void
+    + {abstract} generateBossAction():void
+    + {abstract} increaseDifficulty():void
 '    - addScore(int num):void
 '    + paint(Graphics g):void
 '    - paintImageWithPositionRevised(Graphics g, List<? extends AbstractFlyingObject> objects):void

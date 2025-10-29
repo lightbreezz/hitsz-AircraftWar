@@ -1,4 +1,5 @@
 DAO
+@startuml
 'https://plantuml.com/class-diagram
 
 interface RecordDao

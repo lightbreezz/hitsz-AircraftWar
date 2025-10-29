@@ -128,6 +128,11 @@ public abstract class Game extends JPanel {
      */
     private boolean gameOverFlag = false;
 
+    // 暂停
+    private volatile boolean paused = false;
+    private HeroController heroController;
+    private static int scoreThrold = 200 ;
+
     public Game() {
         bgmMusicThread = MusicPlayer.getInstance().playMusic("src/videos/bgm.wav", true);
         // 初始化英雄机参数（仅一次）
@@ -163,9 +168,21 @@ public abstract class Game extends JPanel {
         this.executorService = new ScheduledThreadPoolExecutor(1,
                 new BasicThreadFactory.Builder().namingPattern("game-action-%d").daemon(true).build());
 
-        //启动英雄机鼠标监听
-        new HeroController(this, heroAircraft);
+        //启动监听
+        heroController = new HeroController(this, heroAircraft);
 
+    }
+
+    public synchronized void togglePause() {
+        paused = !paused;
+        if (heroController != null) {
+            heroController.setPaused(paused);
+        }
+        System.out.println(paused ? "Paused" : "Resumed");
+    }
+
+    public boolean isPaused() {
+        return paused;
     }
 
     /**
@@ -175,6 +192,9 @@ public abstract class Game extends JPanel {
 
         // 定时任务：绘制、对象产生、碰撞判定、击毁及结束判定
         Runnable task = () -> {
+            if (paused) {
+                return;
+            }
 
             time += timeInterval;
 
@@ -525,6 +545,12 @@ public abstract class Game extends JPanel {
     // 辅助函数
     public static void addScore(int num){
         score += num;
+        if(score > scoreThrold){
+            scoreThrold += 200;
+            try {
+                ScoreAnnouncer.announceScore(score);
+            } catch (Exception ignored) {}
+        }
     }
 
     //***********************
